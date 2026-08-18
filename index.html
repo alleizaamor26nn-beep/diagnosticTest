@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS NC II — Diagnostic Test Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12;
+    --bg-grid:#0d1219;
+    --surface:#131a23;
+    --surface-2:#1a2330;
+    --surface-3:#212c3b;
+    --border:#28323f;
+    --border-bright:#3a4a5c;
+    --text:#e8edf3;
+    --text-dim:#8b98a9;
+    --text-faint:#5c6b7d;
+    --text-faint2:#5c6b7d;
+    --accent:#ffb020;
+    --accent-dim:#a87a2c;
+    --accent-2:#35c9e1;
+    --good:#3ddc84;
+    --good-dim:#1f4a34;
+    --bad:#ff5470;
+    --bad-dim:#4a2230;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(53,201,225,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255,176,32,0.06), transparent 40%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:900px;
+    margin:0 auto;
+    padding:28px 20px 80px;
+  }
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:22px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:32px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-led{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--good);
+    box-shadow:0 0 8px 2px rgba(61,220,132,0.7);
+    flex-shrink:0;
+  }
+  .brand-text{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+  }
+  .brand-text b{color:var(--text); font-weight:700;}
+  .status-chip{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint2);
+    letter-spacing:0.08em;
+    border:1px solid var(--border);
+    padding:5px 10px;
+    border-radius:3px;
+    background:var(--surface);
+  }
+  /* ---------- hero ---------- */
+  .hero{margin-bottom:38px;}
+  .hero-eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--accent);
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:'';
+    width:24px;height:1px;
+    background:var(--accent);
+  }
+  .hero h1{
+    font-family:var(--mono);
+    font-size:clamp(28px,5vw,44px);
+    font-weight:700;
+    line-height:1.15;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 span{color:var(--accent-2);}
+  .hero p{
+    margin-top:14px;
+    color:var(--text-dim);
+    font-size:15px;
+    line-height:1.6;
+    max-width:560px;
+  }
+  /* ---------- mode cards ---------- */
+  .modes{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  @media(max-width:720px){ .modes{grid-template-columns:1fr;} }
+  .mode-card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:22px 18px 20px;
+    cursor:pointer;
+    text-align:left;
+    color:var(--text);
+    font-family:var(--sans);
+    transition:border-color .15s, transform .15s, background .15s;
+    overflow:hidden;
+  }
+  .mode-card::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:var(--pin-color, var(--accent));
+    opacity:.85;
+  }
+  .mode-card:hover{
+    border-color:var(--border-bright);
+    background:var(--surface-2);
+    transform:translateY(-2px);
+  }
+  .mode-pin{
+    width:34px;height:34px;
+    border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--surface-3);
+    border:1px solid var(--border-bright);
+    margin-bottom:16px;
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--pin-color, var(--accent));
+    font-weight:700;
+  }
+  .mode-card h3{
+    font-family:var(--mono);
+    font-size:16px;
+    letter-spacing:0.03em;
+    margin-bottom:8px;
+  }
+  .mode-card p{
+    font-size:13px;
+    color:var(--text-dim);
+    line-height:1.55;
+  }
+  .mode-card .tag{
+    display:inline-block;
+    margin-top:14px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    color:var(--pin-color, var(--accent));
+    text-transform:uppercase;
+    border:1px solid currentColor;
+    padding:3px 8px;
+    border-radius:3px;
+    opacity:0.9;
+  }
+
+  /* ---------- panel (shared for quiz/answer key screens) ---------- */
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+  .panel-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .panel-title{
+    font-family:var(--mono);
+    font-size:20px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .panel-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);}
+  .back-btn{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:8px 14px;
+    border-radius:4px;
+    cursor:pointer;
+    letter-spacing:0.04em;
+    transition:all .15s;
+  }
+  .back-btn:hover{color:var(--text); border-color:var(--border-bright);}
+
+  /* progress strip */
+  .progress-strip{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    background:var(--surface-3);
+    border-radius:3px;
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--accent-2), var(--accent));
+    width:0%;
+    transition:width .25s ease;
+  }
+  .progress-label{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    white-space:nowrap;
+  }
+  .score-pill{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--good);
+    background:var(--good-dim);
+    border:1px solid rgba(61,220,132,0.35);
+    padding:5px 10px;
+    border-radius:4px;
+    white-space:nowrap;
+  }
+
+  /* timer bar (challenge only) */
+  .timer-wrap{
+    margin-bottom:20px;
+  }
+  .timer-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:6px;
+  }
+  .timer-label{font-family:var(--mono); font-size:11px; color:var(--text-faint2); letter-spacing:0.1em; text-transform:uppercase;}
+  .timer-num{font-family:var(--mono); font-size:20px; font-weight:700; color:var(--accent);}
+  .timer-num.low{color:var(--bad);}
+  .timer-track{height:8px; background:var(--surface-3); border-radius:4px; overflow:hidden; border:1px solid var(--border);}
+  .timer-fill{height:100%; background:var(--accent); width:100%; transition:width 1s linear, background .2s;}
+  .timer-fill.low{background:var(--bad);}
+
+  /* question card */
+  .qcard{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:26px 24px;
+  }
+  .qnum{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--accent-2);
+    letter-spacing:0.1em;
+    margin-bottom:10px;
+    text-transform:uppercase;
+  }
+  .qtext{
+    font-size:18px;
+    line-height:1.5;
+    font-weight:600;
+    margin-bottom:24px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt-btn{
+    text-align:left;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:14.5px;
+    padding:14px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:all .12s;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .opt-btn:hover:not(:disabled){
+    border-color:var(--accent-2);
+    background:var(--surface-3);
+  }
+  .opt-btn .bullet{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--border-bright);
+    flex-shrink:0;
+    transition:background .12s;
+  }
+  .opt-btn:hover:not(:disabled) .bullet{background:var(--accent-2);}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn.correct{
+    background:var(--good-dim);
+    border-color:var(--good);
+    color:#e9fff2;
+  }
+  .opt-btn.correct .bullet{background:var(--good);}
+  .opt-btn.wrong{
+    background:var(--bad-dim);
+    border-color:var(--bad);
+    color:#ffe9ee;
+  }
+  .opt-btn.wrong .bullet{background:var(--bad);}
+  .opt-btn.dim{opacity:0.45;}
+
+  .feedback-row{
+    margin-top:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:20px;
+  }
+  .feedback-msg{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.02em;
+  }
+  .feedback-msg.correct{color:var(--good);}
+  .feedback-msg.wrong{color:var(--bad);}
+  .next-btn{
+    font-family:var(--mono);
+    font-size:13px;
+    background:var(--accent);
+    color:#1a1204;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:700;
+    letter-spacing:0.03em;
+    transition:filter .12s;
+  }
+  .next-btn:hover{filter:brightness(1.1);}
+  .next-btn:disabled{opacity:0; pointer-events:none;}
+
+  /* results screen */
+  .results{
+    text-align:center;
+    padding:40px 20px;
+  }
+  .results .ring{
+    width:150px;height:150px;
+    margin:0 auto 20px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+    background:var(--surface);
+    border:3px solid var(--accent-2);
+  }
+  .results .ring .pct{font-family:var(--mono); font-size:34px; font-weight:800;}
+  .results .ring .frac{font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:2px;}
+  .results h2{font-family:var(--mono); font-size:20px; margin-bottom:8px;}
+  .results p{color:var(--text-dim); font-size:14px; margin-bottom:26px;}
+  .results-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .btn-primary, .btn-ghost{
+    font-family:var(--mono); font-size:13px; padding:11px 20px; border-radius:5px; cursor:pointer; letter-spacing:0.03em; font-weight:600;
+  }
+  .btn-primary{background:var(--accent); color:#1a1204; border:none;}
+  .btn-primary:hover{filter:brightness(1.1);}
+  .btn-ghost{background:transparent; color:var(--text-dim); border:1px solid var(--border);}
+  .btn-ghost:hover{color:var(--text); border-color:var(--border-bright);}
+
+  /* answer key list */
+  .akey-list{display:flex; flex-direction:column; gap:8px;}
+  .akey-item{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:14px 16px;
+    display:grid;
+    grid-template-columns:34px 1fr;
+    gap:12px;
+    align-items:start;
+  }
+  .akey-num{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint2);
+    padding-top:2px;
+  }
+  .akey-q{font-size:14px; line-height:1.5; margin-bottom:6px;}
+  .akey-a{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--good);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .akey-a::before{content:'✓'; font-weight:700;}
+
+  footer{
+    text-align:center;
+    margin-top:50px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint2);
+    letter-spacing:0.06em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-led" id="statusLed"></div>
+      <div class="brand-text"><b>CSS·NC2</b> / diagnostic console</div>
+    </div>
+    <div class="status-chip" id="statusChip">50 ITEMS LOADED</div>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="panel active">
+    <div class="hero">
+      <div class="hero-eyebrow">Computer Systems Servicing NC II</div>
+      <h1>Diagnostic Test <span>Console</span></h1>
+      <p>Choose a mode. Practice recall with <b style="color:var(--text)">Test Run</b>, race the clock in <b style="color:var(--text)">Challenge</b>, or review everything in <b style="color:var(--text)">Answer Key</b>.</p>
+    </div>
+
+    <div class="modes">
+      <button class="mode-card" style="--pin-color:var(--accent-2)" onclick="startTestRun()">
+        <div class="mode-pin">TR</div>
+        <h3>Test Run</h3>
+        <p>50 questions, randomized order every attempt. Submit an answer to see it graded instantly — green if correct, red if wrong.</p>
+        <span class="tag">Untimed · Random</span>
+      </button>
+
+      <button class="mode-card" style="--pin-color:var(--accent)" onclick="startChallenge()">
+        <div class="mode-pin">CH</div>
+        <h3>Challenge</h3>
+        <p>Same 50 questions in fixed order. 15 seconds per item — answer fast or the system marks it and moves on.</p>
+        <span class="tag">15s / item · Fixed order</span>
+      </button>
+
+      <button class="mode-card" style="--pin-color:#a882ff" onclick="startAnswerKey()">
+        <div class="mode-pin">AK</div>
+        <h3>Answer Key</h3>
+        <p>Every question paired with its correct answer only — for review before you attempt Test Run or Challenge.</p>
+        <span class="tag">Reference</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ (shared by Test Run + Challenge) -->
+  <div id="screen-quiz" class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="dot" id="quizDot"></span><span id="quizTitle">Test Run</span></div>
+      <button class="back-btn" onclick="goHome()">← Exit to menu</button>
+    </div>
+
+    <div class="progress-strip">
+      <div class="progress-label" id="progressLabel">Item 1 / 50</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="score-pill" id="scorePill">Score 0</div>
+    </div>
+
+    <div class="timer-wrap" id="timerWrap" style="display:none;">
+      <div class="timer-row">
+        <div class="timer-label">Time remaining</div>
+        <div class="timer-num" id="timerNum">15</div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+
+    <div class="qcard">
+      <div class="qnum" id="qnumLabel">QUESTION 1</div>
+      <div class="qtext" id="qtext">Loading…</div>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback-row">
+        <div class="feedback-msg" id="feedbackMsg"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="panel">
+    <div class="results">
+      <div class="ring"><div class="pct" id="resPct">0%</div><div class="frac" id="resFrac">0 / 50</div></div>
+      <h2 id="resTitle">Run complete</h2>
+      <p id="resSub">Here's how it went.</p>
+      <div class="results-actions">
+        <button class="btn-primary" id="resRetryBtn" onclick="retrySame()">Run again</button>
+        <button class="btn-ghost" onclick="goHome()">Back to menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANSWER KEY LOCK -->
+  <div id="screen-akey-lock" class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="dot" style="background:#a882ff"></span>Answer Key</div>
+      <button class="back-btn" onclick="goHome()">← Exit to menu</button>
+    </div>
+    <div class="qcard" style="max-width:420px; margin:20px auto 0;">
+      <div class="qnum">RESTRICTED</div>
+      <div class="qtext" style="font-size:16px;">This section is password-protected. Enter the access code to view the Answer Key.</div>
+      <input type="password" id="akeyPassword" placeholder="Access code" autocomplete="off"
+        style="width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-family:var(--mono); font-size:14px; padding:12px 14px; border-radius:6px; margin-bottom:12px;"
+        onkeydown="if(event.key==='Enter') checkAkeyPassword();">
+      <div class="feedback-row" style="justify-content:flex-end;">
+        <div class="feedback-msg wrong" id="akeyPasswordError" style="margin-right:auto;"></div>
+        <button class="next-btn" style="opacity:1; pointer-events:auto;" onclick="checkAkeyPassword()">Unlock →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANSWER KEY -->
+  <div id="screen-akey" class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="dot" style="background:#a882ff"></span>Answer Key</div>
+      <button class="back-btn" onclick="goHome()">← Exit to menu</button>
+    </div>
+    <div class="akey-list" id="akeyList"></div>
+  </div>
+
+  <footer>CSS NC II · Diagnostic Test · 50 items · Alleiza's classroom tools</footer>
+</div>
+
+<script>
+/* ================= QUESTION BANK (verbatim content + answer key, as provided) ================= */
+const QUESTIONS = [
+{q:"What is the common color for the USB 3.0 connector for Standard-A receptacles and plugs?", options:["Black","Blue","Red","White"], answer:"Blue"},
+{q:"What type of memory is used in the Solid State Drive (SSD) as storage?", options:["Dynamic Random Access Memory (DRAM)","Flash memory","Read Only Memory (ROM)","Static Random Access Memory (SRAM)"], answer:"Flash memory"},
+{q:"It is originally where the BIOS is stored in a standard PC.", options:["Hard Disk Drive (HDD)","Random Access Memory (RAM)","Read Only Memory (ROM)","Solid State Drive (SSD)"], answer:"Read Only Memory (ROM)"},
+{q:"_____ is a complete copy of everything stored on a physical optical disc.", options:["Backup file","ISO image","Memory map","Stored file"], answer:"ISO image"},
+{q:"What is the minimum requirement for hard disk drive capacity in Windows 10?", options:["16 GB for 32-bit OS or 20 GB for 64-bit OS","20 GB for 32-bit OS or 30 GB for 64-bit OS","20 GB for 32-bit OS or 40 GB for 64-bit OS","30 GB for 32-bit OS or 40 GB for 64-bit OS"], answer:"16 GB for 32-bit OS or 20 GB for 64-bit OS"},
+{q:"Where do Windows device drivers get stored?", options:["Computer","Drivers and Settings","Hardware","Registry"], answer:"Registry"},
+{q:"What is the volt rating of the RED wire in a power supply?", options:["-5V","+5V","-12V","+12V"], answer:"+5V"},
+{q:"_____ is a network cable where one end is T568-A while the other is T568-B configuration.", options:["Cross-Over","Extreme","Roll-Over","Straight-Thru"], answer:"Cross-Over"},
+{q:"In Windows 7, when a LAN connection has a cross and red indicator, it signifies that there is _____", options:["emergency that needs attention","LAN update","problem with the LAN driver","virus in the LAN"], answer:"problem with the LAN driver"},
+{q:"Which of the following hardware components can connect over a computer network?", options:["Network Driver","Network Hardware Card","Network Interface Card","Network Module Card"], answer:"Network Interface Card"},
+{q:"It is a networking device that forwards data packets between computer networks.", options:["Hub","Patch Panel","Router","Wireless Access Point (WAP)"], answer:"Router"},
+{q:"Wi-Fi is a trademarked phrase, which means", options:["IEEE 801.11","IEEE 802.11","IEEE 803.11","IEEE 804.11"], answer:"IEEE 802.11"},
+{q:"_____ is a collection of devices connected together in one physical location.", options:["Campus Area Network (CAN)","Local Area Network (LAN)","Metropolitan Area Network (MAN)","Wide Area Network (WAN)"], answer:"Local Area Network (LAN)"},
+{q:"A type of network that interconnects multiple local area networks.", options:["Campus Area Network","Local Area Network","Metropolitan Area Network","Wide Area Network"], answer:"Wide Area Network"},
+{q:"A computer program used to prevent, detect, and remove possible threats to the system.", options:["Anti-virus software","Defragment software","Scandisk software","Direct software"], answer:"Anti-virus software"},
+{q:"_____ is when two or more PCs are connected and share resources without going through a separate server computer.", options:["Client Server","Local Area Network","Peer to peer network","Personal Area Network"], answer:"Peer to peer network"},
+{q:"What IP address is used by the virtual machine to communicate over the physical network?", options:["Customer address","Internet address","Private address","Provider address"], answer:"Provider address"},
+{q:"What type of security protects unauthorized network access by utilizing a set-up password?", options:["Temporal Key Integrity Protocol (TKIP)","Wi-Fi Protected Setup (WPS)","WPA2-Enterprise","WPA2-Personal"], answer:"WPA2-Personal"},
+{q:"_____ consists of the user matrices and capability tables that govern the rights and privileges of users.", options:["Access control list","Statement of Policy","Systems Management","Systems-Specific Policy"], answer:"Access control list"},
+{q:"It occurs when an attacker or trusted insider steals data from a computer system and demands compensation for its return.", options:["Information Extortion","Malicious code","Theft","Threat"], answer:"Information Extortion"},
+{q:"It monitors the initial security accreditation of an information system for tracking of changes.", options:["Configuration Management","Continuous Assessment","Measurement and Metrics","Network Monitoring"], answer:"Continuous Assessment"},
+{q:"What service in Windows Server enables administrators to migrate data to lower-cost and tape media on file servers?", options:["Data Compression Service","File Screening Service","Remote Storage Service","Volume Shadow Copy Service"], answer:"Remote Storage Service"},
+{q:"What application group contains a Client Access Point and at least one application-specific resource?", options:["Active node","Cluster","Cluster resource","Virtual cluster server"], answer:"Virtual cluster server"},
+{q:"A utility tool that tests whether a particular host is reachable across an IP network.", options:["Dxdiag","Netstat","Ping","Tracer"], answer:"Ping"},
+{q:"Which of the following keys is NOT appropriate to enter BIOS setup?", options:["F1","F2","F5","F10"], answer:"F5"},
+{q:"What enables Windows users to correct problems preventing the system from booting up normally?", options:["Disk cleanup","IPconfig","Safe mode","Task Manager"], answer:"Safe mode"},
+{q:"What starts up recovery options in a computer that essentially boot into the RECOVERY partition of the main hard drive?", options:["Command Prompt","Repair Computer","Safe mode","System Restore"], answer:"Repair Computer"},
+{q:"A single physical hard drive can be divided into multiple hard drives called _____.", options:["Boot","Local","Logical","Single"], answer:"Logical"},
+{q:"What are the two types of interfaces used to communicate between the hard drive and the computer motherboard?", options:["Advanced Technology Attachment (ATA) and Parallel Advanced Technology Attachment (PATA)","Advanced Technology Attachment (ATA) and Serial Advanced Technology Attachment (SATA)","Industry Standard Architecture (ISA) and Advanced Technology Attachment (ATA)","Parallel Advanced Technology Attachment (PATA) and Industry Standard Architecture (ISA)"], answer:"Advanced Technology Attachment (ATA) and Serial Advanced Technology Attachment (SATA)"},
+{q:"What is the spider-like interconnection of millions of pieces of information located on computers around cyberspace?", options:["Browser","E-commerce","Internet of Things (IoT)","World Wide Web"], answer:"World Wide Web"},
+{q:"Traditionally meant a centralized computer linked to less powerful devices like workstations; this definition is blurring as smaller machines gain more power and mainframes get more flexible.", options:["Mainframes","Server","Laptops","Desktop"], answer:"Mainframes"},
+{q:"A computer that has been optimized to provide services to other computers over a network; usually has powerful processors, lots of memory, and large hard drives.", options:["Mainframes","Server","Laptops","Desktop"], answer:"Server"},
+{q:"Are portable computers that integrate the display, keyboard, a pointing device or trackball, processor, memory, and hard drive all in a battery-operated package slightly larger than an average hardcover book.", options:["Mainframes","Server","Laptops","Desktop"], answer:"Laptops"},
+{q:"These knee-knocking boxes (called \"towers\") were big enough to gouge your shins. Equipped with large CRT monitors, they crowded your home workspace or the office.", options:["Mainframes","Server","Laptops","Desktop"], answer:"Desktop"},
+{q:"Existed in one form or another since 1985, and it remains the most popular operating system for home and office computers.", options:["Microsoft Windows","Android","Mac OS","Linux"], answer:"Microsoft Windows"},
+{q:"A hand tool for turning a screw, consisting of a handle attached to a long, narrow shank that tapers and flattens out to a tip that fits into the slotted head of a screw.", options:["Screwdriver","LAN Tester","Crimping tool","Processor"], answer:"Screwdriver"},
+{q:"An electronic device used to verify the electrical connections in a signal cable or other wired assembly.", options:["Screwdriver","LAN Tester","Crimping tool","Processor"], answer:"Processor"},
+{q:"A device used to conjoin two pieces of metal by deforming one or both of them in a way that causes them to hold each other. The result of the tool's work is called a crimp.", options:["Screwdriver","LAN Tester","Crimping tool","Processor"], answer:"Crimping tool"},
+{q:"The logic circuitry that responds to and processes the basic instructions that drive a computer. Its four primary functions are fetch, decode, execute, and write back.", options:["Screwdriver","LAN Tester","Crimping tool","Processor"], answer:"Processor"},
+{q:"Also known as a computer chassis, tower, system unit, cabinet, base unit, or simply case — the enclosure that contains most of the components of a computer (usually excluding the display, keyboard, and mouse).", options:["Computer case","Optical disc drive","RAM","Power supply"], answer:"Computer case"},
+{q:"A disk drive that uses laser light or electromagnetic waves within or near the visible light spectrum to read or write data to or from optical discs.", options:["Computer case","Optical disc drive","RAM","Power supply"], answer:"Optical disc drive"},
+{q:"A form of computer data storage that stores frequently used program instructions to increase the general speed of a system.", options:["Computer case","Optical disc drive","RAM","Power supply"], answer:"RAM"},
+{q:"An electronic device that supplies electric energy to an electrical load. Its primary function is to convert one form of electrical energy to another.", options:["Computer case","Optical disc drive","RAM","Power supply"], answer:"Power supply"},
+{q:"Sometimes known as the mainboard, system board, baseboard, planar board, logic board, or colloquially a \"mobo\" — the main printed circuit board (PCB) found in general-purpose microcomputers and other expandable systems.", options:["Motherboard","HDD","Video card","None of the choices"], answer:"Motherboard"},
+{q:"A data storage device that uses magnetic storage to store and retrieve digital information using one or more rigid, rapidly rotating disks (platters) coated with magnetic material.", options:["Motherboard","HDD","Video card","None of the choices"], answer:"HDD"},
+{q:"Also called a display card, graphics card, or graphics adapter — an expansion card that generates a feed of output images to a display such as a computer monitor.", options:["Motherboard","HDD","Video card","None of the choices"], answer:"Video card"},
+{q:"A data communications network that covers a relatively broad geographic area.", options:["WAN","LAN","Peer-to-Peer","Internet"], answer:"WAN"},
+{q:"A network covering a small geographic area, like a home, office, or building.", options:["WAN","LAN","Peer-to-Peer","Internet"], answer:"LAN"},
+{q:"In a peer-to-peer network, every computer is equal and can communicate with other computers on a network to which it has been granted access rights.", options:["WAN","LAN","Peer-to-Peer","Internet"], answer:"Peer-to-Peer"},
+{q:"A set of interconnected networks using the Internet Protocol and IP-based tools such as web browsers and FTP tools, under the control of a single administrative entity.", options:["WAN","LAN","Peer-to-Peer","Internet"], answer:"Internet"}
+];
+
+/* ================= STATE ================= */
+let mode = null;          // 'testrun' | 'challenge'
+let deck = [];             // array of question objects for this run (order + shuffled options)
+let idx = 0;
+let score = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 15;
+const TIME_LIMIT = 15;
+
+/* ================= UTIL ================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome(){
+  clearInterval(timerInterval);
+  showScreen('screen-home');
+}
+
+/* ================= HOME ACTIONS ================= */
+function startTestRun(){
+  mode = 'testrun';
+  deck = shuffle(QUESTIONS).map(q=>({q:q.q, answer:q.answer, options: shuffle(q.options)}));
+  idx = 0; score = 0;
+  document.getElementById('quizTitle').textContent = 'Test Run';
+  document.getElementById('quizDot').style.background = 'var(--accent-2)';
+  document.getElementById('timerWrap').style.display = 'none';
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function startChallenge(){
+  mode = 'challenge';
+  deck = QUESTIONS.map(q=>({q:q.q, answer:q.answer, options: q.options.slice()}));
+  idx = 0; score = 0;
+  document.getElementById('quizTitle').textContent = 'Challenge';
+  document.getElementById('quizDot').style.background = 'var(--accent)';
+  document.getElementById('timerWrap').style.display = 'block';
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+const AKEY_PASSWORD = 'alleizaamor';
+let akeyUnlocked = false;
+
+function startAnswerKey(){
+  if(akeyUnlocked){
+    renderAnswerKey();
+    return;
+  }
+  document.getElementById('akeyPassword').value = '';
+  document.getElementById('akeyPasswordError').textContent = '';
+  showScreen('screen-akey-lock');
+  setTimeout(()=>document.getElementById('akeyPassword').focus(), 50);
+}
+
+function checkAkeyPassword(){
+  const input = document.getElementById('akeyPassword').value;
+  if(input === AKEY_PASSWORD){
+    akeyUnlocked = true;
+    renderAnswerKey();
+  } else {
+    document.getElementById('akeyPasswordError').textContent = '✗ Incorrect access code';
+  }
+}
+
+function renderAnswerKey(){
+  const list = document.getElementById('akeyList');
+  list.innerHTML = QUESTIONS.map((q,i)=>`
+    <div class="akey-item">
+      <div class="akey-num">${String(i+1).padStart(2,'0')}</div>
+      <div>
+        <div class="akey-q">${q.q}</div>
+        <div class="akey-a">${q.answer}</div>
+      </div>
+    </div>
+  `).join('');
+  showScreen('screen-akey');
+}
+
+function retrySame(){
+  if(mode === 'testrun') startTestRun();
+  else startChallenge();
+}
+
+/* ================= QUIZ RENDERING ================= */
+function renderQuestion(){
+  answered = false;
+  clearInterval(timerInterval);
+
+  const total = deck.length;
+  const item = deck[idx];
+
+  document.getElementById('qnumLabel').textContent = `QUESTION ${idx+1}`;
+  document.getElementById('qtext').textContent = item.q;
+  document.getElementById('progressLabel').textContent = `Item ${idx+1} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(idx/total)*100}%`;
+  document.getElementById('scorePill').textContent = `Score ${score}`;
+  document.getElementById('feedbackMsg').textContent = '';
+  document.getElementById('feedbackMsg').className = 'feedback-msg';
+  document.getElementById('nextBtn').disabled = true;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  item.options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="bullet"></span><span>${opt}</span>`;
+    btn.onclick = ()=>selectAnswer(opt, btn);
+    wrap.appendChild(btn);
+  });
+
+  if(mode === 'challenge'){
+    timeLeft = TIME_LIMIT;
+    updateTimerUI();
+    timerInterval = setInterval(()=>{
+      timeLeft--;
+      updateTimerUI();
+      if(timeLeft <= 0){
+        clearInterval(timerInterval);
+        if(!answered) selectAnswer(null, null); // time's up, no selection
+      }
+    }, 1000);
+  }
+}
+
+function updateTimerUI(){
+  const num = document.getElementById('timerNum');
+  const fill = document.getElementById('timerFill');
+  num.textContent = timeLeft;
+  fill.style.width = `${(timeLeft/TIME_LIMIT)*100}%`;
+  const low = timeLeft <= 5;
+  num.classList.toggle('low', low);
+  fill.classList.toggle('low', low);
+}
+
+function selectAnswer(chosen, btnEl){
+  if(answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const item = deck[idx];
+  const isCorrect = chosen === item.answer;
+  if(isCorrect) score++;
+
+  const buttons = document.querySelectorAll('#optionsWrap .opt-btn');
+  buttons.forEach(b=>{
+    const label = b.querySelector('span:last-child').textContent;
+    b.disabled = true;
+    if(label === item.answer){
+      b.classList.add('correct');
+    } else if(label === chosen && !isCorrect){
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  const fb = document.getElementById('feedbackMsg');
+  if(chosen === null){
+    fb.textContent = `⏱ Time's up — correct answer: ${item.answer}`;
+    fb.classList.add('wrong');
+  } else if(isCorrect){
+    fb.textContent = '✓ Correct!';
+    fb.classList.add('correct');
+  } else {
+    fb.textContent = `✗ Incorrect — correct answer: ${item.answer}`;
+    fb.classList.add('wrong');
+  }
+
+  document.getElementById('scorePill').textContent = `Score ${score}`;
+  document.getElementById('nextBtn').disabled = false;
+
+  if(mode === 'challenge'){
+    setTimeout(()=>{ nextQuestion(); }, 1400);
+  }
+}
+
+function nextQuestion(){
+  if(!answered) return;
+  clearInterval(timerInterval);
+  if(idx < deck.length - 1){
+    idx++;
+    renderQuestion();
+  } else {
+    finishRun();
+  }
+}
+
+function finishRun(){
+  const total = deck.length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = `Item ${total} / ${total}`;
+
+  document.getElementById('resPct').textContent = `${pct}%`;
+  document.getElementById('resFrac').textContent = `${score} / ${total}`;
+  document.getElementById('resTitle').textContent = mode === 'challenge' ? 'Challenge complete' : 'Test run complete';
+  const remark = pct >= 90 ? 'Excellent recall — nearly perfect!' :
+                 pct >= 75 ? 'Solid performance, close to mastery.' :
+                 pct >= 50 ? 'Passing, but go back over the items you missed.' :
+                              'Review time — go through the Answer Key before attempting again.';
+  document.getElementById('resSub').textContent = `${remark}`;
+  document.getElementById('resRetryBtn').textContent = mode === 'challenge' ? 'Run Challenge again' : 'Run Test Run again';
+
+  showScreen('screen-results');
+}
+</script>
+</body>
+</html>
